@@ -41,9 +41,12 @@ jobs:
           fi
       - name: Compile without signing
         run: |
-          xcodebuild -project build/app.xcodeproj -scheme app -sdk iphoneos \
+          xcodebuild -project build/app.xcodeproj -scheme app -sdk iphoneos -destination 'generic/platform=iOS' \
             -configuration Release -derivedDataPath dd \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > xc.log 2>&1 || {
+            echo "::error::$( (grep -E 'error|Error' xc.log | head -15; tail -8 xc.log) | cut -c1-200 | awk '{printf "%s%%0A", $0}')"
+            exit 1
+          }
           mkdir Payload
           cp -R dd/Build/Products/Release-iphoneos/*.app Payload/
           zip -qr BlenderMobile-unsigned.ipa Payload
