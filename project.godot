@@ -1,6 +1,7 @@
 config_version=5
 [application]
 config/name="BlenderMobile"
+config/icon="res://icon.png"
 run/main_scene="res://main.tscn"
 [display]
 window/handheld/orientation=6
