@@ -1,5 +1,7 @@
 name: Build unsigned IPA
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   ipa:
     runs-on: macos-15
@@ -29,6 +31,8 @@ jobs:
           application/bundle_identifier="com.jad.blendermobile.native"
           application/export_project_only=true
           architectures/arm64=true
+          user_data/accessible_from_files_app=true
+          user_data/accessible_from_itunes_sharing=true
           EOF
           GODOT="$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot"
           mkdir build
@@ -54,3 +58,7 @@ jobs:
         with:
           name: BlenderMobile-unsigned-ipa
           path: BlenderMobile-unsigned.ipa
+      - name: Attach to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create ipa-${{ github.run_id }} BlenderMobile-unsigned.ipa --draft --title "IPA" --notes "Unsigned build"
