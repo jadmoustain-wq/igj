@@ -34,7 +34,11 @@ jobs:
           mkdir build
           touch build/.gdignore
           "$GODOT" --headless --path . --import
-          "$GODOT" --headless --path . --export-release iOS build/app.ipa
+          "$GODOT" --headless --path . --export-release iOS build/app.ipa 2>&1 | tee godot.log
+          if [ ! -d build/app.xcodeproj ]; then
+            echo "::error::$(grep -iE -A3 'error|fail|invalid' godot.log | head -30 | awk '{printf "%s%%0A", $0}')"
+            exit 1
+          fi
       - name: Compile without signing
         run: |
           xcodebuild -project build/app.xcodeproj -scheme app -sdk iphoneos \
